@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Repeater</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, textarea, button {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            border: none;
+            padding: 10px 15px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #output {
+            white-space: pre-line;
+            border: 1px solid #ddd;
+            padding: 10px;
+            min-height: 100px;
+            background-color: #f9f9f9;
+        }
+        .copy-btn {
+            background-color: #2196F3;
+            width: fit-content;
+        }
+        .copy-btn:hover {
+            background-color: #0b7dda;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0;
+        }
+        .toggle-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Text Repeater</h1>
+    <div class="container">
+        <div class="input-group">
+            <label for="text">Text to Repeat:</label>
+            <textarea id="text" rows="3" placeholder="Enter text you want to repeat"></textarea>
+        </div>
+        
+        <div class="input-group">
+            <label for="count">Number of Repetitions:</label>
+            <input type="number" id="count" min="1" value="5" placeholder="Enter how many times to repeat">
+        </div>
+        
+        <div class="toggle-group">
+            <div class="toggle-container">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="showNumbers">
+                    <span class="slider"></span>
+                </label>
+                <span>Show line numbers</span>
+            </div>
+            
+            <div class="toggle-container">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="addLineBreaks" checked>
+                    <span class="slider"></span>
+                </label>
+                <span>Add line breaks</span>
+            </div>
+        </div>
+        
+        <button id="generate">Generate Repeated Text</button>
+        
+        <div class="input-group">
+            <label>Output:</label>
+            <div id="output">Your repeated text will appear here...</div>
+            <button id="copy" class="copy-btn" disabled>Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('text');
+            const countInput = document.getElementById('count');
+            const showNumbersCheckbox = document.getElementById('showNumbers');
+            const addLineBreaksCheckbox = document.getElementById('addLineBreaks');
+            const generateBtn = document.getElementById('generate');
+            const outputDiv = document.getElementById('output');
+            const copyBtn = document.getElementById('copy');
+            
+            generateBtn.addEventListener('click', function() {
+                const text = textInput.value.trim();
+                const count = parseInt(countInput.value);
+                const showNumbers = showNumbersCheckbox.checked;
+                const addLineBreaks = addLineBreaksCheckbox.checked;
+                
+                if (!text) {
+                    outputDiv.textContent = 'Please enter some text to repeat.';
+                    copyBtn.disabled = true;
+                    return;
+                }
+                
+                if (isNaN(count) || count < 1) {
+                    outputDiv.textContent = 'Please enter a valid number of repetitions (1 or more).';
+                    copyBtn.disabled = true;
+                    return;
+                }
+                
+                let repeatedText = '';
+                const separator = addLineBreaks ? '\n' : ' ';
+                
+                if (showNumbers) {
+                    for (let i = 1; i <= count; i++) {
+                        repeatedText += `${i}. ${text}${separator}`;
+                    }
+                } else {
+                    for (let i = 0; i < count; i++) {
+                        repeatedText += `${text}${separator}`;
+                    }
+                }
+                
+                // Remove trailing separator
+                repeatedText = repeatedText.trim();
+                
+                outputDiv.textContent = repeatedText;
+                copyBtn.disabled = false;
+            });
+            
+            copyBtn.addEventListener('click', function() {
+                const textToCopy = outputDiv.textContent;
+                
+                navigator.clipboard.writeText(textToCopy).then(function() {
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = 'Copied!';
+                    
+                    setTimeout(function() {
+                        copyBtn.textContent = originalText;
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('Could not copy text: ', err);
+                    alert('Failed to copy text. Please try again.');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
